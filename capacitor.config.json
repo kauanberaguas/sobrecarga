@@ -1,0 +1,8 @@
+{
+  "appId": "br.kauan.sobrecarga",
+  "appName": "Sobrecarga",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#111214"
+  }
+}
