@@ -1,0 +1,32 @@
+name: Criar chave do Android (só uma vez)
+
+# Gera a chave que assina o APK. Rode só se você ainda não tem uma.
+# Antes, crie o secret ANDROID_KEYSTORE_PASSWORD (a senha que quiser). Veja o README.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chave:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Gerar chave
+        env:
+          SENHA_CHAVE: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$SENHA_CHAVE" ] || { echo "::error::Crie primeiro o secret ANDROID_KEYSTORE_PASSWORD (Settings → Secrets and variables → Actions)."; exit 1; }
+          keytool -genkeypair -keystore chave.jks -alias sobrecarga -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$SENHA_CHAVE" -keypass "$SENHA_CHAVE" -dname "CN=Sobrecarga, O=Kauan Beraguas, C=BR"
+          base64 -w0 chave.jks > ANDROID_KEYSTORE.txt
+          rm chave.jks
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chave-android
+          path: ANDROID_KEYSTORE.txt
+          retention-days: 1
